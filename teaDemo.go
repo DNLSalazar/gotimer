@@ -1,9 +1,7 @@
 package main
 
 import (
-	"d_timer/timer"
 	"fmt"
-	"os"
 
 	tea "github.com/charmbracelet/bubbletea"
 )
@@ -78,18 +76,18 @@ func initialModel() model {
 }
 
 func excecuteDemo() {
-	// p := tea.NewProgram(initialModel())
-	p := timer.CreateTimer()
-	if len(os.Getenv("DEBUG")) > 0 {
-		f, err := tea.LogToFile("debug.log", "debug")
-		if err != nil {
-			fmt.Println("fatal", err)
-			os.Exit(1)
-		}
-		defer f.Close()
-	}
-	if _, err := p.Run(); err != nil {
-		fmt.Printf("ERROR")
-		os.Exit(1)
-	}
+	// // p := tea.NewProgram(initialModel())
+	// // p := timer.CreateTimer()
+	// if len(os.Getenv("DEBUG")) > 0 {
+	// 	f, err := tea.LogToFile("debug.log", "debug")
+	// 	if err != nil {
+	// 		fmt.Println("fatal", err)
+	// 		os.Exit(1)
+	// 	}
+	// 	defer f.Close()
+	// }
+	// if _, err := p.Run(); err != nil {
+	// 	fmt.Printf("ERROR")
+	// 	os.Exit(1)
+	// }
 }

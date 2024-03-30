@@ -1,7 +1,9 @@
 package main
 
 import (
+	"d_timer/timer"
 	"fmt"
+	"log"
 	"time"
 )
 
@@ -44,8 +46,8 @@ func createTimer() {
 
 func createTimerTicker(initTime, endTime time.Time) {
 	waitTime := 1000 * time.Millisecond
-	// timer := time.NewTimer(waitTime)
 	ticker := time.NewTicker(waitTime)
+	globalUntil := time.Until(endTime)
 
 	done := make(chan bool)
 
@@ -54,19 +56,17 @@ func createTimerTicker(initTime, endTime time.Time) {
 			select {
 			case <-done:
 				return
-			// case timerData := <-timer.C:
-			// 	fmt.Println("Timer fired", timerData)
 			case tickerData := <-ticker.C:
 				durationSince := time.Since(initTime)
 				durationUntil := time.Until(endTime)
-				fmt.Printf("TICKER %v --- Time Since %v --- Time until %v -- PERCENT %v\n", tickerData, durationSince, durationUntil, durationSince*100/durationUntil)
-				// TODO: Use time.Since() and time.Until() to test input and channels info
-				// It'll be the core functionality of the applicatino
+				percent := durationSince.Seconds() * 100 / globalUntil.Seconds()
+				fmt.Printf("TICKER %v --- Time Since %v --- Time until %v -- ", tickerData, durationSince, durationUntil)
+				fmt.Printf("Percent: %v\n", percent)
 			}
 		}
 	}()
 
-	time.Sleep(10 * time.Second)
+	time.Sleep(globalUntil)
 	done <- true
 	ticker.Stop()
 
@@ -74,5 +74,14 @@ func createTimerTicker(initTime, endTime time.Time) {
 }
 
 func main() {
-	createTimerTicker(time.Now(), time.Now().Add(15*time.Minute))
+// createTimerTicker(time.Now(), time.Now().Add(20*time.Second))
+
+	timerApp := timer.InitialTimer(time.Now(), time.Now().Add(20 * time.Second), "Test")
+	fmt.Println("CREATING APP")
+	fmt.Println(timerApp)
+
+	p := timer.CreateTimer(timerApp)
+	if _, err := p.Run(); err != nil {
+		log.Fatalf("Error starting timer: %v", err)
+	}	
 }

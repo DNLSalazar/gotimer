@@ -75,11 +75,7 @@ func createTimerTicker(initTime, endTime time.Time) {
 
 func main() {
 // createTimerTicker(time.Now(), time.Now().Add(20*time.Second))
-
 	timerApp := timer.InitialTimer(time.Now(), time.Now().Add(20 * time.Second), "Test")
-	fmt.Println("CREATING APP")
-	fmt.Println(timerApp)
-
 	p := timer.CreateTimer(timerApp)
 	if _, err := p.Run(); err != nil {
 		log.Fatalf("Error starting timer: %v", err)

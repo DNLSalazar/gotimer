@@ -4,7 +4,13 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/charmbracelet/bubbles/progress"
 	tea "github.com/charmbracelet/bubbletea"
+)
+
+const (
+	padding  = 2
+	maxWidth = 80
 )
 
 type TimerModel struct {
@@ -12,16 +18,22 @@ type TimerModel struct {
 	EndTime              time.Time
 	Message              string
 	totalDurationSeconds float64
+	done                 bool
+	progress             progress.Model
+	percent              float64
 }
 
 func InitialTimer(duration time.Duration, message string) TimerModel {
 	initTime := time.Now()
 	endTime := initTime.Add(duration)
+
+	var progress progress.Model = progress.New(progress.WithScaledGradient("#FF7CCB", "#FDFF8C"))
 	return TimerModel{
-		InitTime: initTime,
-		EndTime:  endTime,
-		Message:  message,
+		InitTime:             initTime,
+		EndTime:              endTime,
+		Message:              message,
 		totalDurationSeconds: duration.Seconds(),
+		progress:             progress,
 	}
 }
 
@@ -31,6 +43,11 @@ func (m TimerModel) Init() tea.Cmd {
 
 func (m TimerModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
+	case tea.WindowSizeMsg:
+		m.progress.Width = msg.Width - padding*2 - 4
+		if m.progress.Width > maxWidth {
+			m.progress.Width = maxWidth
+		}
 	case tea.KeyMsg:
 		switch msg.String() {
 		case "ctrl+c", "q":
@@ -38,6 +55,7 @@ func (m TimerModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 	case tickMsg:
 		if time.Now().After(m.EndTime) {
+			m.done = true
 			return m, tea.Quit
 		}
 		return m, tick()
@@ -48,8 +66,13 @@ func (m TimerModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 func (m TimerModel) View() string {
 	durationSince := time.Since(m.InitTime)
 	durationUntil := time.Until(m.EndTime)
-	percent := durationSince.Seconds() * 100 / durationUntil.Seconds()
-	return fmt.Sprintf("TICKER --- Time Since %v --- Time until %v -- Percent %v\n -- init %v -- end %v", durationSince, durationUntil, percent, durationSince.Seconds(), durationUntil.Seconds())
+	m.percent = durationSince.Seconds() / m.totalDurationSeconds
+	s := fmt.Sprintf("%v", m.Message)
+	if m.done {
+		s += fmt.Sprintf("Done at %v", m.EndTime)
+	}
+	s += "\n" + m.progress.ViewAs(m.percent) + "    " + fmt.Sprintf("%v", durationUntil.Round(time.Second))
+	return s
 }
 
 func CreateTimer(data TimerModel) *tea.Program {

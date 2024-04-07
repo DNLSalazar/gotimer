@@ -69,7 +69,7 @@ func (m TimerModel) View() string {
 	m.percent = durationSince.Seconds() / m.totalDurationSeconds
 	s := fmt.Sprintf("%v", m.Message)
 	if m.done {
-		s += fmt.Sprintf("Done at %v", m.EndTime)
+		s += fmt.Sprintf(" Done at %v", m.EndTime)
 	}
 	s += "\n" + m.progress.ViewAs(m.percent) + "    " + fmt.Sprintf("%v", durationUntil.Round(time.Second))
 	return s

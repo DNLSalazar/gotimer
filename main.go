@@ -1,14 +1,14 @@
 package main
 
 import (
-	"d_timer/args"
+	flagargs "d_timer/flagArgs"
 	"d_timer/timer"
 	"fmt"
 	"log"
 )
 
 func main() {
-	duration, message := args.GetArgs()
+	duration, message := flagargs.GetFlagArgs()
 	fmt.Println(duration, message)
 
 	timerApp := timer.InitialTimer(duration, message)

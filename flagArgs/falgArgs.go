@@ -1,4 +1,4 @@
-package args
+package flagargs
 
 import (
 	"flag"
@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-func GetArgs() (time.Duration, string) {
+func GetFlagArgs() (time.Duration, string) {
 	var durationString, message string
 
 	flag.StringVar(&durationString, "d", "20s", "Timer duration")

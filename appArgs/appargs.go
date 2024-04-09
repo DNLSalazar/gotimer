@@ -1,6 +1,7 @@
 package appargs
 
 import (
+	"fmt"
 	"time"
 
 	"github.com/charmbracelet/bubbles/textinput"
@@ -58,6 +59,7 @@ func (m ArgsModel) Init() tea.Cmd {
 
 func (m ArgsModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd = make([]tea.Cmd, len(m.inputs))
+
 	switch msg := msg.(type) {
 	case tea.KeyMsg:
 		switch msg.Type {
@@ -69,6 +71,7 @@ func (m ArgsModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.phase == len(m.inputs)-1 {
 				return m, tea.Quit
 			}
+			m.nextInput()
 
 		case tea.KeyShiftTab, tea.KeyCtrlP:
 			m.prevInput()
@@ -76,6 +79,10 @@ func (m ArgsModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case tea.KeyTab, tea.KeyCtrlN:
 			m.nextInput()
 		}
+		for i := range m.inputs {
+			m.inputs[i].Blur()
+		}
+		m.inputs[m.phase].Focus()
 	}
 
 	for i := range m.inputs {
@@ -89,11 +96,11 @@ func (m ArgsModel) View() string {
 }
 
 func (m *ArgsModel) nextInput() {
-	m.phase = (m.phase) % len(m.inputs)
+	m.phase = (m.phase + 1) % len(m.inputs)
 }
 
 func (m *ArgsModel) prevInput() {
-	m.phase --
+	m.phase--
 
 	if m.phase < 0 {
 		m.phase = len(m.inputs) - 1
@@ -103,6 +110,7 @@ func (m *ArgsModel) prevInput() {
 func renderInputs(m ArgsModel) string {
 	var s string = ""
 	s += "Please enter the duration in format <number>h<number>m<numbers> and a message for the timer:\n "
+	s += fmt.Sprintf("The phase is %d\n", m.phase)
 
 	s += inputStyle.Width(20).Render("Duration")
 	s += m.inputs[duration].View()
@@ -111,7 +119,6 @@ func renderInputs(m ArgsModel) string {
 	s += m.inputs[message].View()
 	return s
 }
-
 
 func durationValidation(durationString string) error {
 	return nil

@@ -20,7 +20,11 @@ func main() {
 	argsModel := appargs.InitialModel()
 	p := appargs.CreateArgsApp(argsModel)
 
-	if _, err := p.Run(); err != nil {
+	result, err := p.Run()
+
+	if err != nil {
 		log.Fatal("Error starting app for args: ", err)
 	}
+
+	fmt.Println("This is the result: ", result)
 }

@@ -117,6 +117,7 @@ func (m ArgsModel) updateValue(i int, value string) {
 		result, err := time.ParseDuration(value)
 		if err != nil {
 			m.err = err
+			return
 		}
 		m.err = nil
 		*m.Duration = result
@@ -127,10 +128,10 @@ func (m ArgsModel) updateValue(i int, value string) {
 
 func renderInputs(m ArgsModel) string {
 	var s string = ""
-	s += "Please enter the duration in format <number>h<number>m<numbers> and a message for the timer:\n "
+	s += "Please enter the duration in format <number>h<number>m<numbers>s and a message for the timer:\n "
 
 	if m.err != nil {
-		s += fmt.Sprintf("Error on field %e", m.err)
+		s += fmt.Sprintf("Error on field %e\n", m.err)
 	}
 
 	s += inputStyle.Width(20).Render("Duration")

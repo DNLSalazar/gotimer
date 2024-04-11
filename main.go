@@ -3,28 +3,47 @@ package main
 import (
 	appargs "d_timer/appArgs"
 	flagargs "d_timer/flagArgs"
-	"fmt"
+	"d_timer/timer"
 	"log"
+	"time"
 )
 
-func main() {
-	duration, message := flagargs.GetFlagArgs()
-	fmt.Println(duration, message)
+func validateFlagArgs(durationString, message string) bool {
+	return durationString != "" && message != ""
+}
 
-	// timerApp := timer.InitialTimer(duration, message)
-	// p := timer.CreateTimer(timerApp)
-	// if _, err := p.Run(); err != nil {
-	// 	log.Fatalf("Error starting timer: %v", err)
-	// }
-
-	argsModel := appargs.InitialModel()
+func excecuteArgsApp(duration *time.Duration, msg *string) {
+	argsModel := appargs.InitialModel(duration, msg)
 	p := appargs.CreateArgsApp(argsModel)
 
-	result, err := p.Run()
+	_, err := p.Run()
 
 	if err != nil {
 		log.Fatal("Error starting app for args: ", err)
 	}
+}
 
-	fmt.Println("This is the result: ", result)
+func main() {
+	durationString, message := flagargs.GetFlagArgs()
+	var duration time.Duration
+	var msg string
+
+	if validateFlagArgs(durationString, message) {
+		msg = message
+
+		var err error
+		duration, err = time.ParseDuration(durationString)
+
+		if err != nil {
+			excecuteArgsApp(&duration, &msg)
+		}
+	} else {
+		excecuteArgsApp(&duration, &msg)
+	}
+
+	timerApp := timer.InitialTimer(duration, msg)
+	p := timer.CreateTimer(timerApp)
+	if _, err := p.Run(); err != nil {
+		log.Fatalf("Error starting timer: %v", err)
+	}
 }

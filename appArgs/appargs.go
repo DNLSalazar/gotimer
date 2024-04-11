@@ -12,9 +12,10 @@ import (
 
 type ArgsModel struct {
 	inputs   []textinput.Model
-	Duration time.Duration
-	Message  string
+	Duration *time.Duration
+	Message  *string
 	phase    int
+	err      error
 }
 
 const (
@@ -32,7 +33,7 @@ var (
 	continueStyle = lipgloss.NewStyle().Foreground(dartGray)
 )
 
-func InitialModel() ArgsModel {
+func InitialModel(time *time.Duration, msg *string) ArgsModel {
 	var inputs []textinput.Model = make([]textinput.Model, 2)
 	inputs[duration] = textinput.New()
 	inputs[duration].Placeholder = "69m420s"
@@ -40,7 +41,7 @@ func InitialModel() ArgsModel {
 	inputs[duration].CharLimit = 15
 	inputs[duration].Width = 20
 	inputs[duration].Prompt = ""
-	inputs[duration].Validate = durationValidation
+	// inputs[duration].Validate = durationValidation
 
 	inputs[message] = textinput.New()
 	inputs[message].Placeholder = "Message"
@@ -48,8 +49,10 @@ func InitialModel() ArgsModel {
 	inputs[message].Width = 30
 
 	return ArgsModel{
-		inputs: inputs,
-		phase:  0,
+		inputs:   inputs,
+		phase:    0,
+		Duration: time,
+		Message:  msg,
 	}
 }
 
@@ -65,11 +68,12 @@ func (m ArgsModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		switch msg.Type {
 
 		case tea.KeyCtrlC, tea.KeyEsc:
-			return m, tea.Quit
+			return m, tea.Batch(tea.ClearScreen, tea.Quit)
 
 		case tea.KeyEnter:
 			if m.phase == len(m.inputs)-1 {
-				return m, tea.Quit
+				m.updateValue(message, m.inputs[message].Value())
+				return m, tea.Batch(tea.ClearScreen, tea.Quit)
 			}
 			m.nextInput()
 
@@ -80,6 +84,7 @@ func (m ArgsModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.nextInput()
 		}
 		for i := range m.inputs {
+			m.updateValue(i, m.inputs[i].Value())
 			m.inputs[i].Blur()
 		}
 		m.inputs[m.phase].Focus()
@@ -107,10 +112,26 @@ func (m *ArgsModel) prevInput() {
 	}
 }
 
+func (m ArgsModel) updateValue(i int, value string) {
+	if i == duration {
+		result, err := time.ParseDuration(value)
+		if err != nil {
+			m.err = err
+		}
+		m.err = nil
+		*m.Duration = result
+	} else {
+		*m.Message = value
+	}
+}
+
 func renderInputs(m ArgsModel) string {
 	var s string = ""
 	s += "Please enter the duration in format <number>h<number>m<numbers> and a message for the timer:\n "
-	s += fmt.Sprintf("The phase is %d\n", m.phase)
+
+	if m.err != nil {
+		s += fmt.Sprintf("Error on field %e", m.err)
+	}
 
 	s += inputStyle.Width(20).Render("Duration")
 	s += m.inputs[duration].View()
@@ -118,10 +139,6 @@ func renderInputs(m ArgsModel) string {
 	s += inputStyle.Width(30).Render("Message")
 	s += m.inputs[message].View()
 	return s
-}
-
-func durationValidation(durationString string) error {
-	return nil
 }
 
 func CreateArgsApp(data ArgsModel) *tea.Program {

@@ -1,10 +1,10 @@
 package main
 
 import (
-	appargs "d_timer/appArgs"
-	flagargs "d_timer/flagArgs"
-	"d_timer/timer"
 	"fmt"
+	appargs "gotimer/appArgs"
+	flagargs "gotimer/flagArgs"
+	"gotimer/timer"
 	"log"
 	"time"
 )
@@ -17,8 +17,8 @@ func validateArgsApp(duration time.Duration, msg string) bool {
 	return duration > time.Second && msg != ""
 }
 
-func excecuteArgsApp(duration *time.Duration, msg *string) {
-	argsModel := appargs.InitialModel(duration, msg)
+func excecuteArgsApp(duration *time.Duration, msg *string, initColor, endColor *int) {
+	argsModel := appargs.InitialModel(duration, msg, initColor, endColor)
 	p := appargs.CreateArgsApp(argsModel)
 
 	_, err := p.Run()
@@ -28,25 +28,28 @@ func excecuteArgsApp(duration *time.Duration, msg *string) {
 	}
 }
 
+// TODO: Make colors optional, it is anoying to have to write them down every single time
+
 func main() {
-	durationString, message := flagargs.GetFlagArgs()
+	flagArgs := flagargs.GetFlagArgs()
 	var duration time.Duration
 	var msg string
+	var initColor, endColor int
 
-	if validateFlagArgs(durationString, message) {
-		msg = message
+	if validateFlagArgs(flagArgs.DurationString, flagArgs.Message) {
+		msg = flagArgs.Message
 
 		var err error
-		duration, err = time.ParseDuration(durationString)
+		duration, err = time.ParseDuration(flagArgs.DurationString)
 
 		if err != nil {
-			excecuteArgsApp(&duration, &msg)
+			excecuteArgsApp(&duration, &msg, &initColor, &endColor)
 			if !validateArgsApp(duration, msg) {
 				log.Fatal("Error gettings params for timer")
 			}
 		}
 	} else {
-		excecuteArgsApp(&duration, &msg)
+		excecuteArgsApp(&duration, &msg, &initColor, &endColor)
 		if !validateArgsApp(duration, msg) {
 			log.Fatal("Error gettings params for timer")
 		}
@@ -54,7 +57,7 @@ func main() {
 
 	fmt.Print("\033[H\033[2J")
 
-	timerApp := timer.InitialTimer(duration, msg)
+	timerApp := timer.InitialTimer(duration, msg, initColor, endColor)
 	p := timer.CreateTimer(timerApp)
 	if _, err := p.Run(); err != nil {
 		log.Fatalf("Error starting timer: %v", err)

@@ -1,4 +1,4 @@
-module d_timer
+module gotimer
 
 go 1.22.0
 

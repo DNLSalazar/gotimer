@@ -2,6 +2,7 @@ package timer
 
 import (
 	"fmt"
+	"math/rand/v2"
 	"time"
 
 	"github.com/charmbracelet/bubbles/progress"
@@ -23,11 +24,77 @@ type TimerModel struct {
 	percent              float64
 }
 
-func InitialTimer(duration time.Duration, message string) TimerModel {
+const (
+	blue = iota + 1
+	magenta
+	yellow
+	green
+)
+
+type Color struct {
+	Name  string
+	Value string
+}
+
+var Colors = map[int]Color{
+	blue: {
+		Value: "#0061FF",
+		Name:  "blue",
+	},
+	magenta: {
+		Value: "#FF06B7",
+		Name:  "magenta",
+	},
+	yellow: {
+		Value: "#FDFF8C",
+		Name:  "yellow",
+	},
+	green: {
+		Value: "#19E68C",
+		Name:  "green",
+	},
+}
+
+var Max = len(Colors)
+
+func getRandomColor() int {
+	return rand.IntN(Max) + 1
+}
+
+func ParseIntToColorIndex(n int) int {
+	return n%Max + 1
+}
+
+func getColorsForNumbers(initColor, endColor int) (Color, Color) {
+	var initColorIndex int = initColor
+	var endColorIndex int = endColor
+
+	if initColorIndex == 0 {
+		initColorIndex = getRandomColor()
+	} else {
+		if initColorIndex > Max {
+			initColorIndex = initColorIndex%Max + 1
+		}
+	}
+
+	if endColorIndex == 0 {
+		endColorIndex = getRandomColor()
+	} else {
+		if endColorIndex > Max {
+			endColorIndex = endColorIndex%Max + 1
+		}
+	}
+
+	return Colors[initColorIndex], Colors[endColorIndex]
+}
+
+func InitialTimer(duration time.Duration, message string, initColorIndex, endColorIndex int) TimerModel {
 	initTime := time.Now()
 	endTime := initTime.Add(duration)
 
-	var progress progress.Model = progress.New(progress.WithScaledGradient("#FF7CCB", "#FDFF8C"))
+	initColor, endColor := getColorsForNumbers(initColorIndex, endColorIndex)
+
+	var progress progress.Model = progress.New(progress.WithScaledGradient(initColor.Value, endColor.Value))
 	return TimerModel{
 		InitTime:             initTime,
 		EndTime:              endTime,

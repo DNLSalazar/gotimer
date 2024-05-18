@@ -2,6 +2,7 @@ package timer
 
 import (
 	"fmt"
+	"gotimer/audio"
 	"math/rand/v2"
 	"time"
 
@@ -109,6 +110,7 @@ func (m TimerModel) Init() tea.Cmd {
 }
 
 func (m TimerModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	// TODO: Add press any key to exit functionality
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.progress.Width = msg.Width - padding*2 - 4
@@ -123,6 +125,7 @@ func (m TimerModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tickMsg:
 		if time.Now().After(m.EndTime) {
 			m.done = true
+			go audio.PlaySound()
 			return m, tea.Quit
 		}
 		return m, tick()

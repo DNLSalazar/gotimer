@@ -62,4 +62,5 @@ func main() {
 	if _, err := p.Run(); err != nil {
 		log.Fatalf("Error starting timer: %v", err)
 	}
+	time.Sleep(time.Second * 5)
 }

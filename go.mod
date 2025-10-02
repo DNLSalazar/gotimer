@@ -1,4 +1,4 @@
-module gotimer
+module github.com/DNLSalazar/gotimer
 
 go 1.22.0
 

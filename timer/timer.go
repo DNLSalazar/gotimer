@@ -2,10 +2,10 @@ package timer
 
 import (
 	"fmt"
-	"gotimer/audio"
 	"math/rand/v2"
 	"time"
 
+	"github.com/DNLSalazar/gotimer/audio"
 	"github.com/charmbracelet/bubbles/progress"
 	tea "github.com/charmbracelet/bubbletea"
 )
@@ -110,7 +110,6 @@ func (m TimerModel) Init() tea.Cmd {
 }
 
 func (m TimerModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	// TODO: Add press any key to exit functionality
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.progress.Width = msg.Width - padding*2 - 4

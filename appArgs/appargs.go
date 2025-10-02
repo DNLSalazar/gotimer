@@ -2,10 +2,10 @@ package appargs
 
 import (
 	"fmt"
-	"gotimer/timer"
 	"strconv"
 	"time"
 
+	"github.com/DNLSalazar/gotimer/timer"
 	"github.com/charmbracelet/bubbles/textinput"
 	"github.com/charmbracelet/lipgloss"
 
@@ -177,7 +177,7 @@ func renderInputs(m ArgsModel) string {
 
 	s += inputStyle.Width(30).Render("Message")
 	s += m.inputs[message].View()
-	s += fmt.Sprintf("\n\n")
+	s += "\n\n"
 	s += inputStyle.Width(20).Render("Initial Color")
 	s += m.inputs[iColor].View()
 	s += inputStyle.Width(20).Render("End Color")

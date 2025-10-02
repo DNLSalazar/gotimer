@@ -2,11 +2,12 @@ package main
 
 import (
 	"fmt"
-	appargs "gotimer/appArgs"
-	flagargs "gotimer/flagArgs"
-	"gotimer/timer"
 	"log"
 	"time"
+
+	appargs "github.com/DNLSalazar/gotimer/appArgs"
+	flagargs "github.com/DNLSalazar/gotimer/flagArgs"
+	"github.com/DNLSalazar/gotimer/timer"
 )
 
 func validateFlagArgs(durationString, message string) bool {
@@ -27,8 +28,6 @@ func excecuteArgsApp(duration *time.Duration, msg *string, initColor, endColor *
 		log.Fatal("Error starting app for args: ", err)
 	}
 }
-
-// TODO: Make colors optional, it is anoying to have to write them down every single time
 
 func main() {
 	flagArgs := flagargs.GetFlagArgs()

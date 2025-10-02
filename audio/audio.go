@@ -3,7 +3,6 @@ package audio
 import (
 	"bytes"
 	"embed"
-	"fmt"
 	"io"
 	"log"
 	"time"
@@ -19,17 +18,16 @@ import (
 var embedFile embed.FS
 
 func PlaySound() {
-	// f, err := os.Open("sound_2.mp3")
 	f, err := embedFile.ReadFile("sound_2.mp3")
 	
 	if err != nil {
-		log.Fatal(fmt.Sprintf("Error opening file %v", err))
+		log.Fatalf("Error opening file %v", err)
 	}
 
 	reader := bytes.NewReader(f)
 	streamer, format, err := mp3.Decode(io.NopCloser(reader))
 	if err != nil {
-		log.Fatal(fmt.Sprintf("Error decoding file %e", err))
+		log.Fatalf("Error decoding file %e", err)
 	}
 
 	defer streamer.Close()
